@@ -27,8 +27,8 @@ Laya.
 [Dino Run](https://johnhenry.github.io/laya-js/dino/) — or start at
 <https://johnhenry.github.io/laya-js/>.
 
-**Status:** every package is on npm under `@johnhenry/*`. JSR is prepared
-(`jsr.json` per package) but not published yet.
+**Status:** every package is on npm under `@johnhenry/*`. All but
+`@johnhenry/laya`, `laya-cli` and `backend-mlx-darwin-arm64` are also on JSR.
 
 ## Contents
 
@@ -69,7 +69,7 @@ Firefox 141 are expected to work but are not verified.
 
 **Deno 2**: the backend-agnostic packages (`tensor-backend`, `backend-cpu`,
 `backend-webgpu`, `modernbert`, `laya-core`, `pyjson`, `langdetect-lite`,
-`hf-cache`, …) and `backend-mlx` are prepared for JSR (`deno add
+`hf-cache`, …) and `backend-mlx` are on JSR (`deno add
 jsr:@johnhenry/<name>`). `backend-mlx` loads mlx-c through `Deno.dlopen`
 (`--allow-ffi`); outside a `node_modules` install, also `deno add
 npm:@johnhenry/backend-mlx-darwin-arm64` for the prebuilt libraries (or set
@@ -135,7 +135,7 @@ npx @johnhenry/laya-cli predict --state "I was billed twice. Please refund the d
 | [`@johnhenry/laya-core`](./packages/laya-core) | Tensor-free logic: validation, prompts, tokenization, collation, calibration, result formatting |
 | [`@johnhenry/laya-router`](./packages/laya-router) | Language/task routing across the three checkpoints (`router.py`) |
 | [`@johnhenry/laya-presets`](./packages/laya-presets) | Question sets and email cleaning (`presets.py`, `email.py`) |
-| [`@johnhenry/laya-cli`](./packages/laya-cli) | `laya predict` / `laya bench` |
+| [`@johnhenry/laya-cli`](./packages/laya-cli) | `laya predict` / `laya bench` / `laya quantize` |
 
 ### Tensor backends
 
