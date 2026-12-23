@@ -255,9 +255,10 @@ results. Measured on an Apple M2 (Node 24.9, macOS 27):
 
 - Quantized checkpoints stay quantized only on backends with quantized ops
   (MLX, WebGPU); on the CPU backend they are dequantized on load (download
-  size only). On the device they trade speed for memory: 16-question batches
-  are 10–16% slower than fp16, and one question is 1.16× faster on MLX but
-  9–14% slower on WebGPU. q4 changes some answers; see the table above.
+  size only). On the device, one short question is slightly faster with q8
+  than with fp16 (English: 1.07× on MLX, 6% on WebGPU). 16-question batches
+  are 8–14% slower than fp16 on MLX; on WebGPU they are no slower. q4 changes
+  some answers; see the table above.
 
 - `embed` does not run texts that tokenize to nothing; it returns the zero
   vector for them. Python computes `sum(h·0) / max(0, 1)`, and an all-masked
