@@ -63,7 +63,21 @@ Options (`HubOptions`): `revision` (default `"main"`; branch, tag or commit),
 `signal`. `snapshot` adds `files` (exact list) or `allowPatterns` /
 `ignorePatterns` (fnmatch, as huggingface_hub; `"dir/"` = whole folder) and
 `concurrency` (default 4). Browser functions also take `caches` (inject a
-CacheStorage, e.g. in tests or workers).
+CacheStorage, e.g. in tests or workers), `resume` and `partSize`.
+
+### Resumable downloads (browser)
+
+```js
+import { fetchFile } from "@johnhenry/hf-cache/browser";
+const weights = await fetchFile("aac6fef/laya-mlx", "model.safetensors", { resume: true });
+```
+
+With `resume: true`, each completed part of `partSize` bytes (default 32 MiB)
+is stored as its own cache entry. After a dropped connection or a page reload,
+the next call sends `Range: bytes=N-` and only downloads the rest; `onProgress`
+starts at `N`. The parts are deleted once the whole file is stored, so the
+origin briefly needs about twice the file size in cache quota. It is off by
+default, and ignored if an injected cache has no `delete`.
 
 ## Behaviour (Node/Bun)
 
@@ -97,7 +111,8 @@ CacheStorage, e.g. in tests or workers).
 - No inter-process locking (huggingface_hub's `.locks/`): concurrent
   downloads of the same blob both download; atomic renames keep the cache
   consistent, but bandwidth is wasted.
-- Downloads are not resumable (a failed download is discarded) and are not
+- Downloads are not resumable on Node/Bun (a failed download is discarded);
+  in browsers they are only with `resume: true`. No download is
   hash-verified beyond the byte count.
 - Writes the classic per-repo `blobs/` layout, not huggingface_hub 1.x's
   cache-wide Xet shared-blob store (`{cache}/blobs/xx/{xet_hash}`); both

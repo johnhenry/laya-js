@@ -23,6 +23,7 @@ function memoryCaches(): CacheStorageLike & { entries: Map<string, Map<string, R
       return {
         async match(key) { return m.get(key)?.clone(); },
         async put(key, res) { m.set(key, new Response(await res.blob(), { headers: res.headers })); },
+        async delete(key) { return m.delete(key); },
       };
     },
   };
@@ -85,4 +86,80 @@ test("snapshot: patterns, progress, dir is the commit-pinned base URL", async ()
   assert.equal(snap.dir, `${ENDPOINT}/org/m/resolve/${C1}/`);
   assert.ok(seen.includes("config.json") && seen.includes("tok/vocab.txt"));
   assert.ok(!h.state.calls.some((p) => p.endsWith("model.safetensors")));
+});
+
+/** A Hub serving one 10-byte file, honouring `Range` unless told not to; `drop` breaks the stream after that many bytes. */
+function rangeHub(data = "0123456789") {
+  const state = { drop: undefined as number | undefined, ignoreRange: false, ranges: [] as (string | null)[] };
+  const fetchImpl = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    if (new URL(String(input)).pathname.startsWith("/api/")) return Response.json({ sha: C1, siblings: [{ rfilename: "w.bin" }] });
+    const range = new Headers(init.headers).get("range");
+    state.ranges.push(range);
+    const from = range && !state.ignoreRange ? Number(/^bytes=(\d+)-$/.exec(range)![1]) : 0;
+    if (from >= data.length) return new Response(null, { status: 416 });
+    const rest = new TextEncoder().encode(data.slice(from));
+    const limit = state.drop === undefined ? rest.length : state.drop;
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (sent >= rest.length) return c.close();
+        if (sent >= limit) return c.error(new TypeError("connection lost"));
+        const next = rest.subarray(sent, Math.min(sent + 3, limit, rest.length));
+        sent += next.length;
+        c.enqueue(next);
+      },
+    });
+    const headers: Record<string, string> = { "Content-Length": String(rest.length) };
+    if (from) headers["Content-Range"] = `bytes ${from}-${data.length - 1}/${data.length}`;
+    return new Response(body, { status: from ? 206 : 200, headers });
+  }) as typeof fetch;
+  return { fetch: fetchImpl, state };
+}
+
+test("resume: a dropped download continues from the last complete part and leaves no parts behind", async () => {
+  const caches = memoryCaches();
+  const h = rangeHub();
+  const loaded: number[] = [];
+  const totals = new Set<number | undefined>();
+  const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4, onProgress: (e: { loaded: number; total: number | undefined }) => { loaded.push(e.loaded); totals.add(e.total); } };
+  h.state.drop = 9;
+  await assert.rejects(resolveFile("org/m", "w.bin", opts));
+  const key = `${ENDPOINT}/org/m/resolve/${C1}/w.bin`;
+  assert.ok(!caches.entries.get("hf-cache")!.has(key));
+  h.state.drop = undefined;
+  loaded.length = 0;
+  assert.equal(await (await fetchFile("org/m", "w.bin", opts)).text(), "0123456789");
+  assert.deepEqual(h.state.ranges, [null, "bytes=8-"]);
+  assert.equal(loaded[0], 8);
+  assert.equal(loaded.at(-1), 10);
+  assert.deepEqual([...totals], [10]);
+  assert.deepEqual([...caches.entries.get("hf-cache")!.keys()].filter((k) => k.includes("w.bin")), [key]);
+});
+
+test("resume: a server that ignores Range, or rejects it, restarts from zero", async () => {
+  for (const mode of ["ignore", "416"] as const) {
+    const caches = memoryCaches();
+    const h = rangeHub();
+    const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 5 };
+    h.state.drop = 9;
+    await assert.rejects(resolveFile("org/m", "w.bin", opts));
+    h.state.drop = undefined;
+    // "416": the file is now shorter than the stored offset.
+    const next = mode === "ignore" ? h : rangeHub("abcd");
+    if (mode === "ignore") h.state.ignoreRange = true;
+    assert.equal(await (await fetchFile("org/m", "w.bin", { ...opts, fetch: next.fetch })).text(), mode === "ignore" ? "0123456789" : "abcd");
+    assert.equal([...caches.entries.get("hf-cache")!.keys()].filter((k) => k.includes("hf-cache-part")).length, 0);
+  }
+});
+
+test("resume is opt-in: by default nothing partial is stored and no Range is sent", async () => {
+  const caches = memoryCaches();
+  const h = rangeHub();
+  const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, partSize: 4 };
+  h.state.drop = 9;
+  await assert.rejects(resolveFile("org/m", "w.bin", opts));
+  assert.ok(![...caches.entries.get("hf-cache")!.keys()].some((k) => k.includes("w.bin")));
+  h.state.drop = undefined;
+  await resolveFile("org/m", "w.bin", opts);
+  assert.deepEqual(h.state.ranges, [null, null]);
 });

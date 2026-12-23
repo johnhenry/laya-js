@@ -27,6 +27,7 @@ import {
   validateFilename,
   validateRepo,
   type HubOptions,
+  type ProgressEvent,
   type SnapshotOptions,
   type SnapshotResult,
 } from "./common.ts";
@@ -35,6 +36,8 @@ import {
 export interface CacheLike {
   match(request: string): Promise<Response | undefined>;
   put(request: string, response: Response): Promise<void>;
+  /** Needed by `resume` to clean up its parts (the real `Cache` has it). */
+  delete?(request: string): Promise<boolean>;
 }
 export interface CacheStorageLike {
   open(name: string): Promise<CacheLike>;
@@ -43,7 +46,17 @@ export interface CacheStorageLike {
 export interface BrowserHubOptions extends HubOptions {
   /** CacheStorage to use (default globalThis.caches). */
   caches?: CacheStorageLike;
+  /**
+   * Keep completed parts of a download in the cache, so that a later call
+   * (also after a page reload) continues with a `Range` request instead of
+   * starting over. Default false. Ignored if the cache has no `delete`.
+   */
+  resume?: boolean;
+  /** Part size in bytes for `resume` (default 32 MiB). */
+  partSize?: number;
 }
+
+const DEFAULT_PART_SIZE = 32 * 1024 * 1024;
 
 async function openCache(options: BrowserHubOptions): Promise<CacheLike> {
   const storage = options.caches ?? (globalThis as { caches?: CacheStorageLike }).caches;
@@ -95,30 +108,79 @@ async function ensureCached(cache: CacheLike, repo: string, file: string, commit
   const key = resolveUrl(endpointOf(options), repo, options.repoType ?? "model", commit, file);
   if (await cache.match(key)) return key;
   if (isOffline(options)) throw new HfCacheError("OfflineCacheMiss", `${repo}@${commit}:${file} is not cached (offline mode)`);
-  let res: Response;
-  try {
-    res = await (options.fetch ?? globalThis.fetch)(key, {
-      headers: authHeaders(options.token),
-      ...(options.signal ? { signal: options.signal } : {}),
-    });
-  } catch (e) {
-    if (isNetworkError(e)) throw new HfCacheError("OfflineCacheMiss", `${repo}@${commit}:${file} is not cached and the Hub is unreachable`, { cause: e });
-    throw e;
+  const what = `${repo}@${commit}:${file}`;
+  const request = async (from: number): Promise<Response> => {
+    try {
+      return await (options.fetch ?? globalThis.fetch)(key, {
+        headers: { ...authHeaders(options.token), ...(from ? { Range: `bytes=${from}-` } : {}) },
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+    } catch (e) {
+      if (isNetworkError(e)) throw new HfCacheError("OfflineCacheMiss", `${what} is not cached and the Hub is unreachable`, { cause: e });
+      throw e;
+    }
+  };
+
+  const partSize = options.resume && cache.delete ? (options.partSize ?? DEFAULT_PART_SIZE) : 0;
+  if (!Number.isInteger(partSize) || partSize < 0) throw new RangeError(`hf-cache: partSize must be a positive integer, got ${partSize}`);
+  // Part entries hold exactly `partSize` bytes each, so their count is the resume offset.
+  const partKey = (i: number) => `${key}?hf-cache-part=${partSize}-${i}`;
+  const parts: Blob[] = [];
+  if (partSize) {
+    for (let hit; (hit = await cache.match(partKey(parts.length))); ) {
+      const part = await hit.blob();
+      if (part.size !== partSize) break;
+      parts.push(part);
+    }
+  }
+  const dropParts = async (count: number) => {
+    for (let i = 0; i < count; i++) await cache.delete!(partKey(i));
+  };
+
+  let offset = parts.length * partSize;
+  let res = await request(offset);
+  // The server ignored the range (200) or rejects it (416), or answered with another one: start over.
+  const range = res.headers.get("content-range");
+  if (offset && (res.status !== 206 || (range !== null && !range.startsWith(`bytes ${offset}-`)))) {
+    await dropParts(parts.length);
+    parts.length = 0;
+    offset = 0;
+    if (res.status !== 200) {
+      await res.body?.cancel();
+      res = await request(0);
+    }
   }
   if (!res.ok) {
     await res.body?.cancel();
-    throw httpError(res, `${repo}@${commit}:${file}`);
+    throw httpError(res, what);
   }
   const len = res.headers.get("content-length");
-  const total = len === null ? undefined : Number(len);
-  const chunks: Uint8Array[] = [];
-  for await (const chunk of readBody(res, file, total, options.onProgress)) chunks.push(chunk);
-  const body = new Blob(chunks as BlobPart[]);
+  const total = len === null ? undefined : offset + Number(len);
+  const onProgress = options.onProgress && ((e: ProgressEvent) => options.onProgress!({ ...e, loaded: offset + e.loaded }));
+  let pending: Uint8Array[] = [];
+  let pendingSize = 0;
+  for await (let chunk of readBody(res, file, total, onProgress)) {
+    while (partSize && pendingSize + chunk.byteLength >= partSize) {
+      const head = partSize - pendingSize;
+      const part = new Blob([...pending, chunk.subarray(0, head)] as BlobPart[]);
+      await cache.put(partKey(parts.length), new Response(part));
+      parts.push(part);
+      chunk = chunk.subarray(head);
+      pending = [];
+      pendingSize = 0;
+    }
+    pending.push(chunk);
+    pendingSize += chunk.byteLength;
+  }
+  const body = new Blob([...parts, ...pending] as BlobPart[]);
   if (total !== undefined && body.size !== total) {
+    // Too long means the parts are unusable; too short keeps them for the next try.
+    if (body.size > total) await dropParts(parts.length);
     throw new HfCacheError("HttpError", `${file}: downloaded ${body.size} bytes, expected ${total}`);
   }
-  // Only a complete body is ever put, so a failed download leaves no entry.
+  // Only a complete body is ever put under `key`, so a failed download never looks cached.
   await cache.put(key, new Response(body, { headers: { "Content-Type": res.headers.get("content-type") ?? "application/octet-stream", "Content-Length": String(body.size) } }));
+  await dropParts(parts.length);
   return key;
 }
 
