@@ -39,6 +39,7 @@ Laya.
 - [Backends](#backends)
 - [Results](#results)
 - [Limitations](#limitations)
+- [Development](#development)
 - [Adding a new package](#adding-a-new-package)
 - [Credits](#credits)
 - [Family](#family)
@@ -258,6 +259,35 @@ Node); GPU time is identical because it is the same
 - No `convert` command: converting upstream PyTorch checkpoints to MLX
   format stays in Python laya-mlx.
 - Each package README has its own `## Limitations` section with the details.
+
+## Development
+
+```bash
+npm ci
+npm run build        # every package, and the examples
+npm test             # builds first, then every workspace under Node
+npm run test:bun     # the same suites under Bun
+```
+
+Requirements:
+
+- **Node 24 or later, and npm** (`engines.node`; CI runs Node 24 on
+  `ubuntu-latest`).
+- **Bun 1.2 or later**, required even for the Node tests. The examples are
+  workspaces, and the six browser examples (`web-playground`, `snake-web`,
+  `checkers-web`, `dino-web`, `flappy-web`, `tetris-web`) bundle with
+  `bun scripts/build.ts`. `npm run build` therefore fails with
+  `bun: command not found` on a machine without it, and `npm test` runs that
+  build first. `npm run test:bun` needs it too.
+- **MLX is optional and macOS arm64 only.** Its suites skip elsewhere, and so
+  do the WebGPU suites when the runtime has no adapter. Building the native
+  bundle (`npm run build:native` in `packages/backend-mlx-darwin-arm64`)
+  needs `cmake`, Xcode's command line tools and Python 3 with
+  `pip install mlx==0.32.2`.
+- **`npm run fixtures`** needs a `laya-mlx` checkout beside this one, and
+  `uv`. The fixtures are committed, so the tests do not need it.
+
+On NixOS the nixpkgs attribute is `bun`.
 
 ## Adding a new package
 
