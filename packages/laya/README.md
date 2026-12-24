@@ -46,6 +46,7 @@ On MLX the result is bit-identical to Python laya-mlx (see Parity).
 | `dtype` | `"f16"` | `"f16"` \| `"f32"`. The CPU backend (and WebGPU without `shader-f16`) computes in f32; `agent.dtype` reports what is used. |
 | `device` | — | Python's `device`: `"gpu"`/`"metal"`/`"cpu"` selects the MLX device. |
 | `revision`, `token`, `subfolder`, `offline`, `onProgress`, `fetch` | | passed to `@johnhenry/hf-cache` |
+| `resume` | false | browsers, Hub repos only: keep completed parts of a download in the Cache API, so a later `load()` (also after a page reload) continues it with a `Range` request. Needs about twice the file size in cache quota while downloading. Ignored on Node/Bun and for base URLs |
 | `batchSize` | 16 | rows per forward pass |
 | `padToMultiple` | null | bucket the padded length (capped at `max_len`) |
 | `cachePrompts` | false | reuse tokenized question prefixes (laya-core `PrefixCache`) |
@@ -192,6 +193,23 @@ Device uploads are async in `@johnhenry/tensor-backend` 0.2. `load()` and
 - `createAgent`, `predictShortlist`, `loadDecisionModel` and the weights
   helpers do not depend on the runtime.
 
+### Browser code size
+
+What an app downloads besides the weights (whose sizes are under
+[Quantized checkpoints](#quantized-checkpoints)). Names are without the
+`@johnhenry/` scope; dynamic imports are counted.
+
+<!-- code-size:start -->
+| bundle | minified | gzip | brotli |
+|---|---:|---:|---:|
+| `modernbert` | 13.6 kB | 5.1 kB | 4.6 kB |
+| `modernbert` + `backend-cpu` + `hf-cache/browser` | 81.3 kB | 26.7 kB | 23.2 kB |
+| `modernbert` + `backend-webgpu` + `hf-cache/browser` | 112.0 kB | 37.2 kB | 32.3 kB |
+| `laya` `load()` (tokenizer, `backend-cpu` and `backend-webgpu` included) | 260.3 kB | 84.9 kB | 72.9 kB |
+
+Bundled from source with Bun 1.2.17; regenerate with `npm run code-size -- --write`.
+<!-- code-size:end -->
+
 ## Parity
 
 `npm test -w @johnhenry/laya` runs the tiny fixture checkpoint end to end.
@@ -267,9 +285,9 @@ results. Measured on an Apple M2 (Node 24.9, macOS 27):
   `byteOffset` wrongly, because the Dawn binding's `writeBuffer` ignores the
   offset. On that combination only, `createAgent` copies such weight views.
 - The browser loader is tested in Node against a local HTTP server (base-URL
-  mode), and a Bun browser bundle is checked for node-only modules. It has not
-  been run in a real browser here, and the Hub/Cache API path is covered only
-  by hf-cache's own tests.
+  mode) and against a mocked Hub with an in-memory cache (the `resume` path),
+  and a Bun browser bundle is checked for node-only modules. The automated
+  tests do not run in a real browser.
 - `compile` needs a backend with `compile` (MLX on the GPU). Other backends
   ignore it.
 - The clamping warning starts with `laya: …` (laya-core's text). Python

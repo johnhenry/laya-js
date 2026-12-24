@@ -1,0 +1,26 @@
+{
+  "name": "@johnhenry/example-embedder-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Text embeddings in the browser: rank passages against a query with the ModernBERT encoder inside a Laya checkpoint, on WebGPU or CPU",
+  "type": "module",
+  "scripts": {
+    "build": "bun ../web-playground/scripts/build.ts --root .",
+    "dev": "bun ../web-playground/scripts/build.ts --root . && node ../web-playground/scripts/serve.ts dist --port 5179",
+    "start": "node ../web-playground/scripts/serve.ts dist --port 5179",
+    "watch": "bun ../web-playground/scripts/build.ts --root . --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run typecheck && node --conditions=source --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@johnhenry/laya": "^0.3.1"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0",
+    "bun": ">=1.2.0"
+  }
+}

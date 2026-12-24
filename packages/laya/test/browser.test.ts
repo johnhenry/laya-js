@@ -57,6 +57,78 @@ test("io-browser: checkpoint from a base URL (Range reads for the weights) predi
   }
 });
 
+/** In-memory `caches` (the Cache API surface hf-cache uses). */
+function memoryCaches() {
+  const m = new Map<string, Response>();
+  const cache = {
+    match: async (key: string) => m.get(key)?.clone(),
+    put: async (key: string, res: Response) => void m.set(key, new Response(await res.blob(), { headers: res.headers })),
+    delete: async (key: string) => m.delete(key),
+  };
+  return { keys: m, open: async () => cache };
+}
+
+test("io-browser: `resume` is forwarded for Hub repos, and is off by default", async () => {
+  const PART = 32 * 1024 * 1024; // hf-cache's default partSize
+  const header = new TextEncoder().encode(JSON.stringify({ t: { dtype: "U8", shape: [PART + 4096], data_offsets: [0, PART + 4096] } }).padEnd(120));
+  const weights = new Uint8Array(8 + header.length + PART + 4096);
+  new DataView(weights.buffer).setBigUint64(0, BigInt(header.length), true);
+  weights.set(header, 8);
+  weights.fill(7, weights.length - 4096);
+  const commit = "a".repeat(40);
+  const g = globalThis as { caches?: unknown };
+  const before = Object.getOwnPropertyDescriptor(globalThis, "caches");
+  try {
+    for (const resume of [undefined, true]) {
+      const store = memoryCaches();
+      Object.defineProperty(g, "caches", { value: store, configurable: true, writable: true });
+      const ranges: (string | null)[] = [];
+      let drop = true;
+      const fetchImpl = (async (input: string | URL | Request, init: RequestInit = {}) => {
+        const { pathname } = new URL(String(input));
+        if (pathname.startsWith("/api/")) return Response.json({ sha: commit, siblings: [] });
+        const file = pathname.split(`/resolve/${commit}/`)[1]!;
+        if (file !== "model.safetensors") {
+          const body = await readFile(fixturePath("tiny", file));
+          return new Response(new Uint8Array(body), { headers: { "Content-Length": String(body.length) } });
+        }
+        const range = new Headers(init.headers).get("range");
+        ranges.push(range);
+        const from = range ? Number(/^bytes=(\d+)-$/.exec(range)![1]) : 0;
+        const rest = weights.subarray(from);
+        let sent = 0;
+        const body = new ReadableStream<Uint8Array>({
+          pull(c) {
+            if (sent >= rest.length) return c.close();
+            if (drop && sent > PART) return c.error(new TypeError("connection lost"));
+            const next = rest.slice(sent, Math.min(sent + PART + 1, rest.length));
+            sent += next.length;
+            c.enqueue(next);
+          },
+        });
+        return new Response(body, {
+          status: from ? 206 : 200,
+          headers: { "Content-Length": String(rest.length), ...(from ? { "Content-Range": `bytes ${from}-${weights.length - 1}/${weights.length}` } : {}) },
+        });
+      }) as typeof fetch;
+      const opts = { fetch: fetchImpl, ...(resume !== undefined ? { resume } : {}) };
+      await assert.rejects(readCheckpoint("org/m", opts));
+      assert.equal([...store.keys.keys()].filter((k) => k.includes("model.safetensors")).length, resume ? 1 : 0, "stored parts");
+      drop = false;
+      const ckpt = await readCheckpoint("org/m", opts);
+      assert.deepEqual(ranges, [null, resume ? `bytes=${PART}-` : null]);
+      const url = `https://huggingface.co/org/m/resolve/${commit}/model.safetensors`;
+      assert.deepEqual([...store.keys.keys()].filter((k) => k.includes("model.safetensors")), [url]);
+      const got = new Uint8Array(await store.keys.get(url)!.clone().arrayBuffer());
+      assert.equal(Buffer.compare(got, weights), 0, "assembled file is byte-identical");
+      assert.equal(ckpt.location, `https://huggingface.co/org/m/resolve/${commit}/`);
+    }
+  } finally {
+    if (before) Object.defineProperty(globalThis, "caches", before);
+    else delete g.caches;
+  }
+});
+
 const bunBin = spawnSync("bun", ["--version"], { encoding: "utf8" }).status === 0;
 test("browser bundle (browser condition) pulls in io-browser and no node-only modules", async () => {
   const out = await mkdtemp(join(tmpdir(), "laya-bundle-"));

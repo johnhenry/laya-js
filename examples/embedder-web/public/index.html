@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Laya Embedder</title>
+    <meta name="description" content="Text embeddings from the ModernBERT encoder inside a Laya checkpoint, entirely in your browser." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Laya Embedder</h1>
+      <p>Ranks passages against a query with the ModernBERT encoder inside a Laya checkpoint. Weights and text stay in this browser.</p>
+      <p class="muted">Backend: <span id="backend">checking…</span></p>
+
+      <label for="checkpoint">Checkpoint</label>
+      <div class="row">
+        <select id="checkpoint" disabled></select>
+        <button id="load" type="button" disabled>Load model</button>
+      </div>
+      <p class="muted">An interrupted download continues where it stopped, also after a reload.</p>
+
+      <label for="query">Query</label>
+      <input id="query" type="text" value="I was billed twice." />
+      <label for="passages">Passages, one per line</label>
+      <textarea id="passages" rows="6">billing: refunds and invoices
+technical: the app crashes or shows an error
+sales: pricing, plans and quotes
+发票4411被重复扣款</textarea>
+      <div class="row">
+        <button id="run" type="button" disabled>Rank passages</button>
+        <button id="save" type="button" disabled>Save vectors (JSON)</button>
+      </div>
+
+      <progress id="progress" aria-labelledby="status" hidden></progress>
+      <p id="status" class="muted" role="status"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <ol id="results" aria-label="Passages, best match first"></ol>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
