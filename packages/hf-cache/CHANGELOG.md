@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+### Patch Changes
+
+- ef23fd1: Package description and keywords no longer mention OPFS: the browser store uses the Cache API only.
+- 835af99: Browser store: opt-in resumable downloads (`resume: true`, `partSize`). Completed parts are kept in the cache and a later call continues with a `Range` request.
+
 ## 0.1.2
 
 ### Patch Changes

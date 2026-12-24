@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.3
+
+### Patch Changes
+
+- 264334e: `load()` takes `resume: true` in browsers: an interrupted Hub download keeps its completed parts in the Cache API, and the next `load()` continues it. Off by default. The README gains a table of browser code sizes.
+- ef23fd1: README: correct the speed of quantized checkpoints on the device (on WebGPU they are no slower than fp16).
+- Updated dependencies [ef23fd1]
+- Updated dependencies [835af99]
+- Updated dependencies [264334e]
+  - @johnhenry/hf-cache@0.1.3
+  - @johnhenry/modernbert@0.3.2
+
 ## 0.3.2
 
 ### Patch Changes
