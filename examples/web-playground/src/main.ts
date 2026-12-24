@@ -5,6 +5,7 @@
 import * as layaPresets from "@johnhenry/laya-presets";
 import { detectWebGpu, type GpuCapability } from "./lib/gpu.ts";
 import { loadBrowserAgent, type BrowserAgent } from "./lib/loader.ts";
+import { cachedPartBytes } from "./lib/progress.ts";
 import { CHECKPOINTS, formatBytes } from "./lib/models.ts";
 import { fromDrafts, newDraft, str, toDrafts, type QDraft, type QType } from "./lib/questions.ts";
 import { computePriorityValue, queueToCsv, queueToJson, stateSummary, type AnswerLike, type QueueEntry, type RunOutcome } from "./lib/queue.ts";
@@ -446,7 +447,7 @@ async function cachedRepos(): Promise<Set<string>> {
   return out;
 }
 
-/** Files in the weights cache and their total size (from Content-Length; bodies are not read). */
+/** Files (and parts of interrupted downloads) in the weights cache and their total size; bodies are not read. */
 async function cachedBytes(): Promise<{ files: number; total: number }> {
   let files = 0;
   let total = 0;
@@ -454,7 +455,7 @@ async function cachedBytes(): Promise<{ files: number; total: number }> {
     const cache = await caches.open("hf-cache");
     for (const req of await cache.keys()) {
       files++;
-      total += Number((await cache.match(req))?.headers.get("content-length") ?? 0);
+      total += cachedPartBytes(req.url) ?? Number((await cache.match(req))?.headers.get("content-length") ?? 0);
     }
   } catch {}
   return { files, total };

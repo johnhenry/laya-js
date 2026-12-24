@@ -20,6 +20,8 @@ export interface ResolveOptions {
   offline?: boolean;
   onProgress?: (e: ProgressInfo) => void;
   fetch?: typeof fetch;
+  /** Browser Hub downloads only: keep completed parts so a later call continues them (hf-cache `resume`). */
+  resume?: boolean;
 }
 
 /** A resolved checkpoint; weights are read on demand (after the backend exists). */

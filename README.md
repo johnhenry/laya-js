@@ -158,7 +158,7 @@ npx @johnhenry/laya-cli predict --state "I was billed twice. Please refund the d
 | [`@johnhenry/pyjson`](./packages/pyjson) | Byte-identical CPython `json.dumps`, `repr(float)`, `round()` |
 
 Private: [`laya-fixtures`](./packages/laya-fixtures) (golden data from
-Python) and twelve [examples](./examples): a terminal Snake driven by Laya
+Python) and thirteen [examples](./examples): a terminal Snake driven by Laya
 (Node/Bun) and the same game in the browser on WebGPU
 ([live](https://johnhenry.github.io/laya-js/snake/)); a terminal Flappy Bird
 and its browser sibling
@@ -173,13 +173,14 @@ shield) and its browser sibling
 ([live](https://johnhenry.github.io/laya-js/dino/)) — Flappy Bird,
 Checkers, Tetris and Dino Run are in the same architecture as Snake but
 JS-original, no Python reference; a web playground
-([live](https://johnhenry.github.io/laya-js/playground/)); and
-[`laya-server`](./examples/laya-server), a local-only Node process (not
+([live](https://johnhenry.github.io/laya-js/playground/)); a small
+[text embedder](./examples/embedder-web) that ranks passages in the browser;
+and [`laya-server`](./examples/laya-server), a local-only Node process (not
 deployed anywhere) that proxies native MLX, ONNX
 ([`@receptron/laya`](https://github.com/receptron/laya)) and Jev
 (TypeSafe's hosted API) predictions for the playground's compare mode,
-since none of the three can run in a browser tab. The six browser examples
-are deployed to GitHub Pages by
+since none of the three can run in a browser tab. The browser examples, except
+the embedder, are deployed to GitHub Pages by
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
 `main`; `node scripts/build-pages.mjs` builds the same site into `_site/`.
 
@@ -274,8 +275,8 @@ Requirements:
 - **Node 24 or later, and npm** (`engines.node`; CI runs Node 24 on
   `ubuntu-latest`).
 - **Bun 1.2 or later**, required even for the Node tests. The examples are
-  workspaces, and the six browser examples (`web-playground`, `snake-web`,
-  `checkers-web`, `dino-web`, `flappy-web`, `tetris-web`) bundle with
+  workspaces, and the seven browser examples (`web-playground`, `embedder-web`,
+  `snake-web`, `checkers-web`, `dino-web`, `flappy-web`, `tetris-web`) bundle with
   `bun scripts/build.ts`. `npm run build` therefore fails with
   `bun: command not found` on a machine without it, and `npm test` runs that
   build first. `npm run test:bun` needs it too.

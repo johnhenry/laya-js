@@ -33,6 +33,35 @@ const encoder = await loadModernBert(backend, config, weights); // prefix auto-d
 const vectors = await encoder.embedToHost(inputIds, attentionMask, B, L); // Float32Array [B*H]
 ```
 
+### In the browser
+
+The package has no `node:` imports, so it bundles for browsers as is; pass it
+`@johnhenry/backend-webgpu` or `@johnhenry/backend-cpu`. It does not fetch
+weights or tokenize text. The shortest way to text embeddings is therefore
+[`@johnhenry/laya`](../laya), which runs this encoder: the published Laya
+checkpoints contain a ModernBERT (or mmBERT) encoder and its tokenizer.
+
+```js
+import { load } from "@johnhenry/laya"; // npm install @johnhenry/laya @johnhenry/backend-webgpu
+
+const agent = await load("aac6fef/laya-multilingual-mlx", {
+  resume: true, // continue an interrupted download, also after a reload
+  onProgress: ({ file, loaded, total }) => console.log(file, loaded, total),
+});
+const [query, passage] = await agent.embed(["I was billed twice.", "billing: refunds and invoices"]); // Float32Array each
+agent.dispose();
+```
+
+- The first load downloads 678 MB (multilingual) or 846 MB (English, typed
+  decisions); after that the files come from the Cache API. For code sizes see
+  [Browser code size](../laya/README.md#browser-code-size).
+- These are the weights the encoder is checked on against Python (see
+  Accuracy). They were tuned for Laya's decisions: their quality as
+  general-purpose embeddings has not been measured. Plain ModernBERT
+  repositories from the Hub have no fixture here and are untested.
+- [`examples/embedder-web`](../../examples/embedder-web) is a complete page
+  that ranks passages against a query.
+
 ## API
 
 - `parseModernBertConfig(json): ModernBertConfig` — port of
@@ -112,8 +141,9 @@ absolute (checked once with Python-tokenized ids; see Limitations).
 
 - Inference only; no MLM head, no dropout, no unpadding/FlashAttention path.
 - Only default (unscaled) RoPE; `hidden_activation` must be `gelu`.
-- No tokenizer here: callers pass ids. The `embeddings` fixture test in
-  `@johnhenry/laya` is skipped until a JS tokenizer exists.
+- No tokenizer here: callers pass ids. `@johnhenry/laya-core`'s
+  `loadTokenizer` reads the tokenizer files of a Laya checkpoint, and
+  `agent.embed()` in `@johnhenry/laya` uses it.
 - Sliding-window layers use a dense `[B,1,L,L]` bool mask (B·L² bytes).
 
 ## Family

@@ -14,7 +14,9 @@ adapter has `shader-f16`).
   `https://huggingface.co/<repo>/resolve/<commit>/…` through
   `@johnhenry/hf-cache`'s browser store (Cache API, cache name `hf-cache`).
   A reload loads from the cache (about 1 s instead of about 35 s), and the
-  card shows "cached in this browser". "Clear cached weights" deletes them (click twice to confirm).
+  card shows "cached in this browser". A download interrupted by a reload or a
+  dropped connection continues where it stopped (`resume: true`; completed
+  32 MiB parts are kept). "Clear cached weights" deletes them (click twice to confirm).
 - **WebGPU detection**: explains a missing `navigator.gpu`, a missing adapter,
   or a non-secure context. Without `shader-f16`, the pill says "f32 only" and
   the f32 checkbox is ticked.
@@ -127,6 +129,10 @@ URLs and CDN redirects send `access-control-allow-origin` for any origin.
 - Latency for 3 questions and one batch: about 700 ms on the first run
   (pipeline compilation), then 70–100 ms.
 - No console errors.
+- Resume, 2026-12-23, headless Chromium on Linux (WebGPU on SwiftShader):
+  after a reload at 191 of 647 MB, the next load sent
+  `Range: bytes=134217728-`, downloaded the remaining 486 MB, and left no
+  parts in the cache.
 
 Compare mode, the structured state builder, batch mode, and the result
 queue/export (added after the above was recorded) have **not** been

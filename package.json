@@ -20,6 +20,7 @@
     "test:manifest": "node --test test/*.test.ts",
     "test": "npm run test:manifest && turbo run test",
     "test:bun": "turbo run test:bun",
+    "code-size": "node scripts/code-size.mjs",
     "sync:jsr": "node scripts/sync-jsr-configs.mjs",
     "build:mlxc": "npm run build:mlxc -w @johnhenry/backend-mlx",
     "fixtures": "cd ../laya-mlx && uv run python scripts/dump_js_fixtures.py --out ../laya-js/packages/laya-fixtures/data",

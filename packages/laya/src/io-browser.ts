@@ -26,6 +26,7 @@ export async function readCheckpoint(modelIdOrPath: string, opts: ResolveOptions
     ...(opts.token !== undefined ? { token: opts.token } : {}),
     ...(opts.offline !== undefined ? { offline: opts.offline } : {}),
     ...(opts.fetch ? { fetch: opts.fetch } : {}),
+    ...(opts.resume !== undefined ? { resume: opts.resume } : {}),
     ...(opts.onProgress ? { onProgress: (e: { file: string; loaded: number; total: number | undefined }) => opts.onProgress!({ file: e.file, loaded: e.loaded, ...(e.total !== undefined ? { total: e.total } : {}) }) } : {}),
   };
   const snap = await snapshot(modelIdOrPath, { ...hub, files: CHECKPOINT_FILES.map((f) => prefix + f) });

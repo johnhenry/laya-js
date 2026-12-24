@@ -27,6 +27,14 @@ export interface LoadOptions extends AgentOptions {
   onProgress?: (e: ProgressInfo) => void;
   /** fetch for Hub/URL downloads (browsers, proxies, tests). */
   fetch?: typeof fetch;
+  /**
+   * Browsers, Hub repos only: keep completed parts of a download in the Cache
+   * API, so that a later `load()` (also after a page reload) continues with a
+   * `Range` request instead of starting over. Default false. Needs about
+   * twice the file size in cache quota while downloading. Ignored on
+   * Node/Bun/Deno and for base URLs.
+   */
+  resume?: boolean;
   /** Where the temperature-clamping warning goes (default console.warn). */
   warn?: (message: string) => void;
   /**
