@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/modernbert",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "ModernBERT / mmBERT encoder on any @johnhenry/tensor-backend, loading safetensors",
   "keywords": [
     "modernbert",
