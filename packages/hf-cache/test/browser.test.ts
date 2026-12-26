@@ -152,6 +152,52 @@ test("resume: a server that ignores Range, or rejects it, restarts from zero", a
   }
 });
 
+test("resume: an HTTP error on the Range request is thrown and keeps the parts", async () => {
+  for (const status of [503, 429, 401, 500]) {
+    const caches = memoryCaches();
+    const h = rangeHub();
+    const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4 };
+    const parts = () => [...caches.entries.get("hf-cache")!.keys()].filter((k) => k.includes("hf-cache-part")).length;
+    h.state.drop = 9;
+    await assert.rejects(resolveFile("org/m", "w.bin", opts));
+    h.state.drop = undefined;
+    assert.equal(parts(), 2);
+
+    const asked: (string | null)[] = [];
+    const failing = (async (url: string | URL | Request, init?: RequestInit) => {
+      if (!String(url).includes("/resolve/")) return h.fetch(url, init);
+      asked.push(new Headers(init?.headers).get("range"));
+      return new Response("no", { status });
+    }) as typeof fetch;
+    await assert.rejects(resolveFile("org/m", "w.bin", { ...opts, fetch: failing }), (e: Error) => e.name === "HfCacheError" && e.message.includes(String(status)), `status ${status}`);
+    assert.deepEqual(asked, ["bytes=8-"], `status ${status}: one request, not a restart`);
+    assert.equal(parts(), 2, `status ${status}: parts kept`);
+
+    assert.equal(await (await fetchFile("org/m", "w.bin", opts)).text(), "0123456789");
+    assert.deepEqual(h.state.ranges, [null, "bytes=8-"]);
+    assert.equal(parts(), 0);
+  }
+});
+
+test("resume: an answer for another range restarts from zero", async () => {
+  const caches = memoryCaches();
+  const h = rangeHub();
+  const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4 };
+  h.state.drop = 9;
+  await assert.rejects(resolveFile("org/m", "w.bin", opts));
+  h.state.drop = undefined;
+  const asked: (string | null)[] = [];
+  const wrong = (async (url: string | URL | Request, init?: RequestInit) => {
+    const range = new Headers(init?.headers).get("range");
+    if (String(url).includes("/resolve/")) asked.push(range);
+    if (range) return new Response("456789", { status: 206, headers: { "content-range": "bytes 4-9/10", "content-length": "6" } });
+    return h.fetch(url, init);
+  }) as typeof fetch;
+  assert.equal(await (await fetchFile("org/m", "w.bin", { ...opts, fetch: wrong })).text(), "0123456789");
+  assert.deepEqual(asked, ["bytes=8-", null]);
+  assert.ok(![...caches.entries.get("hf-cache")!.keys()].some((k) => k.includes("hf-cache-part")));
+});
+
 test("resume is opt-in: by default nothing partial is stored and no Range is sent", async () => {
   const caches = memoryCaches();
   const h = rangeHub();
