@@ -140,8 +140,9 @@ async function ensureCached(cache: CacheLike, repo: string, file: string, commit
   let offset = parts.length * partSize;
   let res = await request(offset);
   // The server ignored the range (200) or rejects it (416), or answered with another one: start over.
+  // Any other error says nothing about the parts, so they stay for the next call.
   const range = res.headers.get("content-range");
-  if (offset && (res.status !== 206 || (range !== null && !range.startsWith(`bytes ${offset}-`)))) {
+  if (offset && (res.status === 200 || res.status === 416 || (res.status === 206 && range !== null && !range.startsWith(`bytes ${offset}-`)))) {
     await dropParts(parts.length);
     parts.length = 0;
     offset = 0;

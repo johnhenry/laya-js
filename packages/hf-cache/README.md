@@ -75,7 +75,8 @@ const weights = await fetchFile("aac6fef/laya-mlx", "model.safetensors", { resum
 With `resume: true`, each completed part of `partSize` bytes (default 32 MiB)
 is stored as its own cache entry. After a dropped connection or a page reload,
 the next call sends `Range: bytes=N-` and only downloads the rest; `onProgress`
-starts at `N`. The parts are deleted once the whole file is stored, so the
+starts at `N`. An HTTP error on that request (such as 429 or 503) is
+thrown and the parts are kept, so call again later. The parts are deleted once the whole file is stored, so the
 origin briefly needs about twice the file size in cache quota. It is off by
 default, and ignored if an injected cache has no `delete`.
 
