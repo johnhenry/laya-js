@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2
+
+### Patch Changes
+
+- 264334e: README: an "In the browser" section (embeddings with the encoder inside a Laya checkpoint), and the tokenizer limitation no longer claims that there is no JS tokenizer.
+
+### Upgrading
+
+- Nothing to change: only the README differs from 0.3.1.
+
 ## 0.3.1
 
 ### Patch Changes
