@@ -76,9 +76,21 @@ With `resume: true`, each completed part of `partSize` bytes (default 32 MiB)
 is stored as its own cache entry. After a dropped connection or a page reload,
 the next call sends `Range: bytes=N-` and only downloads the rest; `onProgress`
 starts at `N`. An HTTP error on that request (such as 429 or 503) is
-thrown and the parts are kept, so call again later. The parts are deleted once the whole file is stored, so the
-origin briefly needs about twice the file size in cache quota. It is off by
-default, and ignored if an injected cache has no `delete`.
+thrown and the parts are kept, so call again later. All parts of a file are
+deleted once the whole file is stored, also those of an earlier try with
+another `partSize`, so the origin briefly needs about twice the file size in
+cache quota. It is off by default, and ignored if an injected cache has no
+`delete`.
+
+If a download is never finished, its parts stay in the cache. That also
+happens when the branch moves to another commit in the meantime, because parts
+belong to one commit. To free that space, call `clearParts` when no download
+of the repo is left to continue:
+
+```js
+import { clearParts } from "@johnhenry/hf-cache/browser";
+await clearParts("aac6fef/laya-mlx"); // number of deleted parts; finished files stay
+```
 
 ## Behaviour (Node/Bun)
 

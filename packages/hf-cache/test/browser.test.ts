@@ -6,7 +6,7 @@ import { makeTest } from "./harness.ts";
 // @ts-ignore -- bun types are not installed
 const test = makeTest((globalThis as { Bun?: unknown }).Bun ? await import("bun:test") : null);
 import assert from "node:assert/strict";
-import { HfCacheError, fetchFile, resolveFile, snapshot, type CacheStorageLike } from "../src/browser.ts";
+import { HfCacheError, clearParts, fetchFile, resolveFile, snapshot, type CacheStorageLike } from "../src/browser.ts";
 
 const C1 = "a".repeat(40);
 const C2 = "b".repeat(40);
@@ -21,9 +21,14 @@ function memoryCaches(): CacheStorageLike & { entries: Map<string, Map<string, R
       const m = entries.get(name) ?? new Map<string, Response>();
       entries.set(name, m);
       return {
-        async match(key) { return m.get(key)?.clone(); },
-        async put(key, res) { m.set(key, new Response(await res.blob(), { headers: res.headers })); },
-        async delete(key) { return m.delete(key); },
+        async match(key) { return m.get(new URL(key).href)?.clone(); },
+        async put(key, res) { m.set(new URL(key).href, new Response(await res.blob(), { headers: res.headers })); },
+        async delete(key) { return m.delete(new URL(key).href); },
+        // Like the real Cache: entries come back as requests, and `ignoreSearch` finds a URL with any query.
+        async keys(key, options) {
+          const bare = (u: string) => (options?.ignoreSearch ? u.split("?")[0] : u);
+          return [...m.keys()].filter((k) => key === undefined || bare(k) === bare(key)).map((k) => new Request(k));
+        },
       };
     },
   };
@@ -196,6 +201,54 @@ test("resume: an answer for another range restarts from zero", async () => {
   assert.equal(await (await fetchFile("org/m", "w.bin", { ...opts, fetch: wrong })).text(), "0123456789");
   assert.deepEqual(asked, ["bytes=8-", null]);
   assert.ok(![...caches.entries.get("hf-cache")!.keys()].some((k) => k.includes("hf-cache-part")));
+});
+
+test("parts left by an earlier try are deleted once the file is stored without resume or with another partSize", async () => {
+  for (const later of [{ resume: false }, { partSize: 3 }]) {
+    const caches = memoryCaches();
+    const h = rangeHub();
+    const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4 };
+    const keys = () => [...caches.entries.get("hf-cache")!.keys()].filter((k) => k.includes("/resolve/"));
+    h.state.drop = 9;
+    // A name that is the start of another one, and one that the URL has to escape.
+    for (const f of ["w.bin", "w.bin2", "ü b.bin"]) await assert.rejects(resolveFile("org/m", f, opts));
+    assert.equal(keys().length, 6);
+    h.state.drop = undefined;
+    const key = await resolveFile("org/m", "w.bin", { ...opts, ...later });
+    assert.deepEqual(keys().filter((k) => k.includes("/w.bin") && !k.includes("w.bin2")), [key]);
+    assert.equal(keys().length, 5, "the parts of the other files stay");
+    const escaped = await resolveFile("org/m", "ü b.bin", { ...opts, ...later });
+    assert.deepEqual(keys().filter((k) => !k.includes("w.bin")), [escaped]);
+  }
+});
+
+test("clearParts deletes the parts of one repo at every commit and keeps finished files", async () => {
+  const caches = memoryCaches();
+  const h = rangeHub();
+  const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4 };
+  const keys = () => [...caches.entries.get("hf-cache")!.keys()].filter((k) => k.includes("/resolve/"));
+  const done = await resolveFile("org/m", "done.bin", opts);
+  h.state.drop = 9;
+  for (const revision of [C1, C2]) await assert.rejects(resolveFile("org/m", "w.bin", { ...opts, revision }));
+  await assert.rejects(resolveFile("org/m2", "w.bin", opts));
+  assert.equal(keys().length, 7);
+  assert.equal(await clearParts("org/m", opts), 4);
+  assert.deepEqual(keys().filter((k) => k.includes("/org/m/")), [done]);
+  assert.equal(keys().length, 3, "the parts of org/m2 stay");
+  assert.equal(await clearParts("org/m", opts), 0);
+});
+
+test("resume: an injected cache without keys() still deletes the parts it used; clearParts says what it needs", async () => {
+  const inner = memoryCaches();
+  const caches: CacheStorageLike = { async open(name) { const { keys: _, ...rest } = await inner.open(name); return rest; } };
+  const h = rangeHub();
+  const opts = { caches, fetch: h.fetch, endpoint: ENDPOINT, resume: true, partSize: 4 };
+  h.state.drop = 9;
+  await assert.rejects(resolveFile("org/m", "w.bin", opts));
+  h.state.drop = undefined;
+  await resolveFile("org/m", "w.bin", opts);
+  assert.ok(![...inner.entries.get("hf-cache")!.keys()].some((k) => k.includes("hf-cache-part")));
+  await assert.rejects(clearParts("org/m", opts), /needs a cache with `keys` and `delete`/);
 });
 
 test("resume is opt-in: by default nothing partial is stored and no Range is sent", async () => {
