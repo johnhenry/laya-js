@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.2
+
+### Patch Changes
+
+- ef23fd1: The optional `@johnhenry/backend-webgpu` peer range also accepts `^0.6.0`, so installing laya-cli next to backend-webgpu 0.6 no longer fails with ERESOLVE.
+- Updated dependencies [264334e]
+- Updated dependencies [ef23fd1]
+  - @johnhenry/laya@0.3.3
+
+### Upgrading
+
+- Nothing to change. If you installed with `--legacy-peer-deps` because of backend-webgpu 0.6, you no longer need it.
+
 ## 0.3.1
 
 ### Patch Changes
