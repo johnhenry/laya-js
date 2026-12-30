@@ -127,6 +127,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         uses: changesets/action@v1
         with:
+          version: npm run version-packages
           publish: npm run release
           title: "chore: version packages"
           commit: "chore: version packages"
