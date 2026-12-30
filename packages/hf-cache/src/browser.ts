@@ -38,6 +38,8 @@ export interface CacheLike {
   put(request: string, response: Response): Promise<void>;
   /** Needed by `resume` to clean up its parts (the real `Cache` has it). */
   delete?(request: string): Promise<boolean>;
+  /** Needed to find parts that a later download can no longer use (the real `Cache` has it). */
+  keys?(request?: string, options?: { ignoreSearch?: boolean }): Promise<readonly { url: string }[]>;
 }
 export interface CacheStorageLike {
   open(name: string): Promise<CacheLike>;
@@ -104,6 +106,19 @@ async function pinCommit(cache: CacheLike, repo: string, options: BrowserHubOpti
   }
 }
 
+const PART_QUERY = "?hf-cache-part=";
+
+/** Delete every part entry whose URL starts with `prefix`, whatever its part size; returns how many. */
+async function deleteParts(cache: CacheLike, prefix: string, entries: readonly { url: string }[]): Promise<number> {
+  // The cache normalizes the URLs of its entries, so compare with a normalized prefix.
+  const start = new URL(prefix).href;
+  let count = 0;
+  for (const { url } of entries) {
+    if (url.startsWith(start) && url.includes(PART_QUERY) && (await cache.delete!(url))) count++;
+  }
+  return count;
+}
+
 async function ensureCached(cache: CacheLike, repo: string, file: string, commit: string, options: BrowserHubOptions): Promise<string> {
   const key = resolveUrl(endpointOf(options), repo, options.repoType ?? "model", commit, file);
   if (await cache.match(key)) return key;
@@ -124,7 +139,7 @@ async function ensureCached(cache: CacheLike, repo: string, file: string, commit
   const partSize = options.resume && cache.delete ? (options.partSize ?? DEFAULT_PART_SIZE) : 0;
   if (!Number.isInteger(partSize) || partSize < 0) throw new RangeError(`hf-cache: partSize must be a positive integer, got ${partSize}`);
   // Part entries hold exactly `partSize` bytes each, so their count is the resume offset.
-  const partKey = (i: number) => `${key}?hf-cache-part=${partSize}-${i}`;
+  const partKey = (i: number) => `${key}${PART_QUERY}${partSize}-${i}`;
   const parts: Blob[] = [];
   if (partSize) {
     for (let hit; (hit = await cache.match(partKey(parts.length))); ) {
@@ -181,7 +196,9 @@ async function ensureCached(cache: CacheLike, repo: string, file: string, commit
   }
   // Only a complete body is ever put under `key`, so a failed download never looks cached.
   await cache.put(key, new Response(body, { headers: { "Content-Type": res.headers.get("content-type") ?? "application/octet-stream", "Content-Length": String(body.size) } }));
-  await dropParts(parts.length);
+  // No part of this file is of use any more, also not one from an earlier try with another `partSize`.
+  if (cache.delete && cache.keys) await deleteParts(cache, `${key}${PART_QUERY}`, await cache.keys(key, { ignoreSearch: true }));
+  else await dropParts(parts.length);
   return key;
 }
 
@@ -210,6 +227,20 @@ export async function snapshot(repo: string, options: SnapshotOptions & BrowserH
   await mapLimit(files, options.concurrency ?? 4, (f) => ensureCached(cache, repo, f, pinned.commit, options));
   const dir = resolveUrl(endpointOf(options), repo, options.repoType ?? "model", pinned.commit, "x").replace(/x$/, "");
   return { dir, files: files.sort(), commit: pinned.commit };
+}
+
+/**
+ * Delete the parts that unfinished `resume` downloads of `repo` left in the
+ * cache, at every commit, and return how many there were. Finished files stay.
+ * Parts of a commit that the branch has moved away from are never used again,
+ * so call this once a download has finished. Parts of a download that you
+ * still want to continue are deleted too.
+ */
+export async function clearParts(repo: string, options: BrowserHubOptions = {}): Promise<number> {
+  validateRepo(repo);
+  const cache = await openCache(options);
+  if (!cache.delete || !cache.keys) throw new TypeError("hf-cache: clearParts needs a cache with `keys` and `delete`");
+  return deleteParts(cache, `${base(options, repo)}/resolve/`, await cache.keys());
 }
 
 /** The file's content from the cache (downloading first if needed). Default: a Blob. */
