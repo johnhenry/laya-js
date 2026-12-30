@@ -13,7 +13,7 @@
     "test": "npm run typecheck && node --conditions=source --test test/*.test.ts"
   },
   "dependencies": {
-    "@johnhenry/laya": "^0.3.1"
+    "@johnhenry/laya": "^0.3.3"
   },
   "devDependencies": {
     "@webgpu/types": "^0.1.74"
