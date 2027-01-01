@@ -24,7 +24,7 @@ bun add @johnhenry/hf-cache
 deno add jsr:@johnhenry/hf-cache
 ```
 
-Node ≥ 24, Bun ≥ 1.2 and Deno use the `huggingface_hub` disk cache; browsers get the Cache API build through the `browser` export condition. No dependencies.
+Node ≥ 26, Bun ≥ 1.2 and Deno use the `huggingface_hub` disk cache; browsers get the Cache API build through the `browser` export condition. No dependencies.
 
 ```js
 import { resolveFile, snapshot, fetchFile } from "@johnhenry/hf-cache";

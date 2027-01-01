@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Needs Node 26 or newer. The binaries are built from the same sources as in 0.1.1.
+
 ## 0.1.1
 
 - **Built and published by GitHub Actions with an npm provenance attestation** (0.1.0 was built and published from a local machine). Same sources: MLX 0.32.2 wheel, mlx-c `d4afaec`.

@@ -46,7 +46,7 @@ Laya.
 
 ## Install
 
-**Node ≥ 24** (TypeScript types are stripped natively; no build step needed
+**Node ≥ 26** (TypeScript types are stripped natively; no build step needed
 to run the sources in this repo):
 
 ```bash
@@ -188,8 +188,8 @@ the embedder, are deployed to GitHub Pages by
 
 | Runtime | MLX | WebGPU | CPU |
 |---|---|---|---|
-| Node ≥ 24, macOS arm64 | f32, f16 (bf16 storage) | f32, f16 (Dawn → Metal) | f32 |
-| Node ≥ 24, Linux / Windows | — | f32, f16 where Dawn finds an adapter | f32 |
+| Node ≥ 26, macOS arm64 | f32, f16 (bf16 storage) | f32, f16 (Dawn → Metal) | f32 |
+| Node ≥ 26, Linux / Windows | — | f32, f16 where Dawn finds an adapter | f32 |
 | Bun ≥ 1.2 | as Node (`bun:ffi`) | as Node (same Dawn addon) | f32 |
 | Deno 2 | as Node (`Deno.dlopen`); `laya` parity tested | f32, f16 (built-in wgpu); backend tested, `laya` not | f32 |
 | Chrome / Edge ≥ 113 | — | f32; f16 from 120 (`shader-f16`) | f32 |
@@ -272,7 +272,7 @@ npm run test:bun     # the same suites under Bun
 
 Requirements:
 
-- **Node 24 or later, and npm** (`engines.node`; CI runs Node 24 on
+- **Node 26 or later, and npm** (`engines.node`; CI runs Node 26 on
   `ubuntu-latest`).
 - **Bun 1.2 or later**, required even for the Node tests. The examples are
   workspaces, and the seven browser examples (`web-playground`, `embedder-web`,

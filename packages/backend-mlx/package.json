@@ -51,14 +51,14 @@
     "test:deno": "deno test -A --conditions=source --node-modules-dir=manual test/"
   },
   "engines": {
-    "node": ">=24.0.0",
+    "node": ">=26.0.0",
     "bun": ">=1.2.0"
   },
   "dependencies": {
     "@johnhenry/tensor-backend": "^0.4.0"
   },
   "optionalDependencies": {
-    "@johnhenry/backend-mlx-darwin-arm64": "^0.1.1",
+    "@johnhenry/backend-mlx-darwin-arm64": "^0.2.0",
     "koffi": "^3.3.1"
   },
   "publishConfig": {

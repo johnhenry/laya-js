@@ -3,7 +3,7 @@
  * Post-build step for every package: rewrites relative `.ts` import
  * specifiers in emitted declaration files to `.js`.
  *
- * The sources import siblings as "./x.ts" (Node >= 24 and Bun run them
+ * The sources import siblings as "./x.ts" (Node >= 26 and Bun run them
  * directly), and `rewriteRelativeImportExtensions` fixes the emitted .js,
  * but tsc leaves the specifiers in .d.ts files untouched. TypeScript
  * consumers happen to resolve "./x.ts" to x.d.ts, but other type checkers

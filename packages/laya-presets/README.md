@@ -13,7 +13,7 @@ bun add @johnhenry/laya-presets
 deno add jsr:@johnhenry/laya-presets
 ```
 
-Pure data and string functions: Node ≥ 24, Bun ≥ 1.2, Deno and browsers.
+Pure data and string functions: Node ≥ 26, Bun ≥ 1.2, Deno and browsers.
 
 ```ts
 import { emailQuestions, emailState } from "@johnhenry/laya-presets";

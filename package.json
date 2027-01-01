@@ -41,7 +41,7 @@
     "@johnhenry/backend-mlx-darwin-arm64": "file:packages/backend-mlx-darwin-arm64"
   },
   "engines": {
-    "node": ">=24.0.0",
+    "node": ">=26.0.0",
     "bun": ">=1.2.0"
   },
   "packageManager": "npm@10.0.0",

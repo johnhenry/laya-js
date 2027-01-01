@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # engines.node >=24.0.0 -- test the floor version directly rather
+        # engines.node >=26.0.0 -- test the floor version directly rather
         # than a matrix of now-unsupported older majors.
-        node-version: [24]
+        node-version: [26]
         # engines.bun >=1.2.0
         bun-version: ["1.2"]
         runtime: [node, bun]
@@ -83,7 +83,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
 
       - uses: oven-sh/setup-bun@v2
@@ -142,7 +142,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install the published packages into an empty project
         run: |

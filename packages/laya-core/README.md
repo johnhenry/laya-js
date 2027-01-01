@@ -19,7 +19,7 @@ bun add @johnhenry/laya-core
 deno add jsr:@johnhenry/laya-core
 ```
 
-Node ≥ 24, Bun ≥ 1.2, Deno and browsers (the main entry has no `node:` imports; `@johnhenry/laya-core/node` adds the filesystem loader).
+Node ≥ 26, Bun ≥ 1.2, Deno and browsers (the main entry has no `node:` imports; `@johnhenry/laya-core/node` adds the filesystem loader).
 
 ```js
 import { prepare, collate, resolveTemperatures, formatResults, chunkItems } from "@johnhenry/laya-core";
