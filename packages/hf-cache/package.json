@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/hf-cache",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Resolve and cache Hugging Face Hub files: ~/.cache/huggingface layout on Node/Bun, Cache API in browsers",
   "keywords": [
     "huggingface",

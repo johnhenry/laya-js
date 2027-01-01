@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+### Minor Changes
+
+- cd18a20: Needs Node 26 or newer.
+
 ## 0.4.0
 
 ### Minor Changes

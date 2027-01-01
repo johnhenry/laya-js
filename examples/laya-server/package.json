@@ -15,8 +15,8 @@
     "test:bun": "bun --conditions=source test test/"
   },
   "dependencies": {
-    "@johnhenry/laya": "^0.3.3",
-    "@johnhenry/laya-core": "^0.1.1"
+    "@johnhenry/laya": "^0.4.0",
+    "@johnhenry/laya-core": "^0.2.0"
   },
   "peerDependencies": {
     "@johnhenry/backend-mlx": "^0.2.0 || ^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0"
