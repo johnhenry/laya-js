@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- cd18a20: Needs Node 26 or newer.
+
+### Patch Changes
+
+- Updated dependencies [cd18a20]
+  - @johnhenry/tensor-backend@0.5.0
+
 ## 0.3.4
 
 ### Patch Changes

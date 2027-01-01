@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/laya-cli",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "laya predict / laya bench command line",
   "keywords": [
     "laya",
@@ -50,10 +50,10 @@
     "bun": ">=1.2.0"
   },
   "dependencies": {
-    "@johnhenry/laya": "^0.3.3",
-    "@johnhenry/laya-router": "^0.1.4",
+    "@johnhenry/laya": "^0.4.0",
+    "@johnhenry/laya-router": "^0.2.0",
     "@johnhenry/math-plus-safetensors": "^0.1.0 || ^0.2.0",
-    "@johnhenry/pyjson": "^0.1.2"
+    "@johnhenry/pyjson": "^0.2.0"
   },
   "peerDependencies": {
     "@johnhenry/backend-mlx": "^0.2.0 || ^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0",

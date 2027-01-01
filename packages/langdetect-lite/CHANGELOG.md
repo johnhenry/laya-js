@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- cd18a20: Needs Node 26 or newer.
+
+### Patch Changes
+
+- Updated dependencies [cd18a20]
+  - @johnhenry/pyjson@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes

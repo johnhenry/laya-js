@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+### Minor Changes
+
+- cd18a20: Needs Node 26 or newer.
+
+### Patch Changes
+
+- Updated dependencies [cd18a20]
+  - @johnhenry/langdetect-lite@0.2.0
+  - @johnhenry/laya@0.4.0
+  - @johnhenry/laya-core@0.2.0
+  - @johnhenry/pyjson@0.2.0
+
 ## 0.1.4
 
 ### Patch Changes

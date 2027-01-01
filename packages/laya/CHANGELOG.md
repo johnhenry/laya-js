@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0
+
+### Minor Changes
+
+- cd18a20: Needs Node 26 or newer.
+
+### Patch Changes
+
+- Updated dependencies [cd18a20]
+  - @johnhenry/backend-cpu@0.4.0
+  - @johnhenry/hf-cache@0.2.0
+  - @johnhenry/laya-core@0.2.0
+  - @johnhenry/modernbert@0.4.0
+  - @johnhenry/pyjson@0.2.0
+  - @johnhenry/tensor-backend@0.5.0
+
 ## 0.3.3
 
 ### Patch Changes

@@ -1,10 +1,10 @@
 {
   "name": "@johnhenry/modernbert",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "license": "Apache-2.0",
   "exports": "./src/index.ts",
   "imports": {
-    "@johnhenry/tensor-backend": "jsr:@johnhenry/tensor-backend@^0.4.0"
+    "@johnhenry/tensor-backend": "jsr:@johnhenry/tensor-backend@^0.5.0"
   },
   "publish": {
     "include": [
