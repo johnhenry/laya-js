@@ -2,7 +2,7 @@
 // `laya` launcher. Published installs run dist/bin.js. In a workspace checkout
 // without a build, re-run under the "source" export condition so the
 // TypeScript sources of every @johnhenry package are used directly
-// (Node >= 24 strips types; Bun runs TypeScript natively).
+// (Node >= 26 strips types; Bun runs TypeScript natively).
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";

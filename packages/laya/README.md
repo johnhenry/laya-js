@@ -14,7 +14,7 @@ npm install @johnhenry/laya
 bun add @johnhenry/laya
 ```
 
-Node ≥ 24 and Bun ≥ 1.2 (filesystem + Hugging Face disk cache, MLX, WebGPU via Dawn, CPU) and browsers (Cache API, WebGPU, CPU) through the `browser` condition. The CPU backend is included; add a GPU backend:
+Node ≥ 26 and Bun ≥ 1.2 (filesystem + Hugging Face disk cache, MLX, WebGPU via Dawn, CPU) and browsers (Cache API, WebGPU, CPU) through the `browser` condition. The CPU backend is included; add a GPU backend:
 
 ```bash
 npm install @johnhenry/backend-mlx      # macOS on Apple Silicon (Node/Bun)

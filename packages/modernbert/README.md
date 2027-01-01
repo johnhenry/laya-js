@@ -16,7 +16,7 @@ bun add @johnhenry/modernbert
 deno add jsr:@johnhenry/modernbert
 ```
 
-Backend-agnostic: runs wherever the backend you pass runs (Node ≥ 24, Bun ≥ 1.2, Deno, browsers). To read checkpoints as in the example, also install `@johnhenry/math-plus-safetensors` (not a dependency: `safetensorsWeights` accepts any reader with the same structural shape).
+Backend-agnostic: runs wherever the backend you pass runs (Node ≥ 26, Bun ≥ 1.2, Deno, browsers). To read checkpoints as in the example, also install `@johnhenry/math-plus-safetensors` (not a dependency: `safetensorsWeights` accepts any reader with the same structural shape).
 
 ```ts
 import { readFile } from "node:fs/promises";

@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/%40johnhenry%2Flaya-cli.svg)](https://www.npmjs.com/package/@johnhenry/laya-cli)
 
 The `laya` command runs Laya typed decisions from a shell. It works under
-Node ≥ 24 and Bun.
+Node ≥ 26 and Bun.
 
 ## Install
 
@@ -12,7 +12,7 @@ npm install @johnhenry/laya-cli
 bun add @johnhenry/laya-cli
 ```
 
-Node ≥ 24 or Bun ≥ 1.2. For GPU inference also install a backend next to it (`@johnhenry/backend-mlx` on Apple Silicon, `@johnhenry/backend-webgpu` elsewhere); without one it runs on the CPU reference.
+Node ≥ 26 or Bun ≥ 1.2. For GPU inference also install a backend next to it (`@johnhenry/backend-mlx` on Apple Silicon, `@johnhenry/backend-webgpu` elsewhere); without one it runs on the CPU reference.
 
 ```bash
 npx @johnhenry/laya-cli predict --state "I was billed twice." --questions @questions.json

@@ -7,7 +7,7 @@ Native Apple Silicon backend for
 [mlx-c](https://github.com/ml-explore/mlx-c), the C API over
 [MLX](https://github.com/ml-explore/mlx), through FFI. There is no C or C++
 of our own. Bun uses the built-in `bun:ffi`, Deno 2 the built-in
-`Deno.dlopen`, and Node 24+ the prebuilt [`koffi`](https://koffi.dev) addon. MLX runs on the Metal GPU, which is the
+`Deno.dlopen`, and Node 26+ the prebuilt [`koffi`](https://koffi.dev) addon. MLX runs on the Metal GPU, which is the
 default, or on the CPU.
 
 ```ts

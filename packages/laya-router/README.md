@@ -14,7 +14,7 @@ bun add @johnhenry/laya-router
 deno add jsr:@johnhenry/laya-router
 ```
 
-Routing decisions (`route`) run anywhere; `predict`/`preload` load checkpoints through `@johnhenry/laya`, so they need its runtime (Node ≥ 24, Bun ≥ 1.2, or a browser with WebGPU/CPU).
+Routing decisions (`route`) run anywhere; `predict`/`preload` load checkpoints through `@johnhenry/laya`, so they need its runtime (Node ≥ 26, Bun ≥ 1.2, or a browser with WebGPU/CPU).
 
 ```ts
 import { Router } from "@johnhenry/laya-router";

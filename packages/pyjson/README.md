@@ -16,7 +16,7 @@ bun add @johnhenry/pyjson
 deno add jsr:@johnhenry/pyjson
 ```
 
-Zero dependencies: Node ≥ 24, Bun ≥ 1.2, Deno and browsers.
+Zero dependencies: Node ≥ 26, Bun ≥ 1.2, Deno and browsers.
 
 ```js
 import { dumps, loads, pyFloat, pyRound, pyFloatRepr, pyFormatG } from "@johnhenry/pyjson";

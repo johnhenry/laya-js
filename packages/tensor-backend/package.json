@@ -48,7 +48,7 @@
     "test:bun": "bun --conditions=source test test/"
   },
   "engines": {
-    "node": ">=24.0.0",
+    "node": ">=26.0.0",
     "bun": ">=1.2.0"
   },
   "publishConfig": {

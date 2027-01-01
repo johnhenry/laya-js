@@ -14,7 +14,7 @@ bun add @johnhenry/tensor-backend
 deno add jsr:@johnhenry/tensor-backend
 ```
 
-Types plus a small host-side helper library: Node ≥ 24, Bun ≥ 1.2, Deno and
+Types plus a small host-side helper library: Node ≥ 26, Bun ≥ 1.2, Deno and
 browsers. The conformance runner's default fixture loader uses `node:fs`
 (browsers fetch the JSON and pass it in).
 

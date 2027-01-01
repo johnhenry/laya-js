@@ -16,7 +16,7 @@ bun add @johnhenry/backend-webgpu
 deno add jsr:@johnhenry/backend-webgpu
 ```
 
-Browsers use `navigator.gpu`; Deno uses its built-in WebGPU; Node ≥ 24 and Bun ≥ 1.2 use Dawn through the [`webgpu`](https://www.npmjs.com/package/webgpu) package (a dependency, loaded only when `navigator.gpu` is absent). TypeScript: the public types mention WebGPU DOM types (`GPUDevice`); `@webgpu/types` is installed with this package — add it to `compilerOptions.types` if your project has no WebGPU types yet.
+Browsers use `navigator.gpu`; Deno uses its built-in WebGPU; Node ≥ 26 and Bun ≥ 1.2 use Dawn through the [`webgpu`](https://www.npmjs.com/package/webgpu) package (a dependency, loaded only when `navigator.gpu` is absent). TypeScript: the public types mention WebGPU DOM types (`GPUDevice`); `@webgpu/types` is installed with this package — add it to `compilerOptions.types` if your project has no WebGPU types yet.
 
 ```ts
 import { createWebGpuBackend } from "@johnhenry/backend-webgpu";
@@ -234,7 +234,7 @@ one thread per scanned lane (sequential along the axis, f32/i32 accumulator).
 
 | Runtime | Status |
 |---|---|
-| Node ≥ 24 (Dawn via `webgpu@0.6`) | ✅ Conformance f32 + f16 + bf16, plus kernel edge tests (`npm test`). |
+| Node ≥ 26 (Dawn via `webgpu@0.6`) | ✅ Conformance f32 + f16 + bf16, plus kernel edge tests (`npm test`). |
 | Bun 1.2 (same Dawn addon) | ✅ Same suites (`npm run test:bun`). The tests use `bun:test` under Bun, because Bun's `node:test` shim registers only the first file. |
 | Deno 2.x (built-in wgpu) | ✅ Same suites (`npm run test:deno`). `navigator.gpu` is used directly and `shader-f16` is available on Apple. |
 | Chrome / Edge ≥ 113 (f16 from 120) | ✅ `demo/` passes in f32 + f16 (verified in Chromium 152 on macOS). |

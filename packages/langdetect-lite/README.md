@@ -14,7 +14,7 @@ bun add @johnhenry/langdetect-lite
 deno add jsr:@johnhenry/langdetect-lite
 ```
 
-Zero runtime dependencies beyond `@johnhenry/pyjson`; Node ≥ 24, Bun ≥ 1.2, Deno and browsers.
+Zero runtime dependencies beyond `@johnhenry/pyjson`; Node ≥ 26, Bun ≥ 1.2, Deno and browsers.
 
 ```js
 import { analyse, isEnglish, detectScript, guessLatinLanguage } from "@johnhenry/langdetect-lite";

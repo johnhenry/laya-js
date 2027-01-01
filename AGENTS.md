@@ -1,7 +1,7 @@
 # Agent playbook
 
 npm workspaces monorepo: 14 packages under `packages/` (13 published as
-`@johnhenry/<dir>`, 1 private), 3 private apps under `examples/`, Node ≥ 24
+`@johnhenry/<dir>`, 1 private), 3 private apps under `examples/`, Node ≥ 26
 and Bun ≥ 1.2, `node --test` and `bun test`. Packages build to `dist/` with
 plain `tsc`, but in development every cross-package import resolves to the
 TypeScript **source** through the `source` export condition
@@ -88,7 +88,7 @@ f32/f16), `LAYA_REAL_CPU=1`, `LAYA_REAL_CPU_FULL=1`.
 
 - **`@johnhenry/math-plus-safetensors`** comes from npm (published from
   [math-plus](https://github.com/johnhenry/math-plus)); `laya` and
-  `modernbert` declare `^0.1.0`.
+  `modernbert` declare `^0.1.0 || ^0.2.0`.
 - **`packages/backend-mlx-darwin-arm64` must stay out of `workspaces`**
   (root `"!packages/backend-mlx-darwin-arm64"`). npm hard-fails the whole
   install with `EBADPLATFORM` on Linux/Intel when an `os`/`cpu`-gated package
@@ -111,10 +111,9 @@ f32/f16), `LAYA_REAL_CPU=1`, `LAYA_REAL_CPU_FULL=1`.
 - **Install scripts don't run under npm ≥ 11's `allow-scripts`.** koffi's
   and `webgpu`'s scripts are skipped; both work from their prebuilt
   binaries. Don't add a dependency that needs a postinstall.
-- **Engines are `node >=24.0.0`, `bun >=1.2.0`** in every manifest, `.nvmrc`
-  and CI. The family floor is `>=26.0.0`; this repo stays on 24 because
-  that is what every suite was verified on. Raise all of them together (the
-  drift test checks they agree).
+- **Engines are `node >=26.0.0`, `bun >=1.2.0`** in every manifest, `.nvmrc`
+  and CI, as in the whole family. Raise all of them together (the drift test
+  checks they agree).
 - **`@webgpu/types`**: backend-webgpu's `.d.ts` mention `GPUDevice`, so the
   types are a runtime `dependency`; TypeScript consumers may still need
   `"types": ["@webgpu/types"]`.

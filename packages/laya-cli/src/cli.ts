@@ -1,5 +1,5 @@
 /**
- * `laya predict` / `laya bench` (Node >= 24 or Bun). Port of the laya-mlx CLI
+ * `laya predict` / `laya bench` (Node >= 26 or Bun). Port of the laya-mlx CLI
  * (`laya-mlx predict`) plus a benchmark that mirrors laya-mlx
  * `benchmarks/worker.py`'s end-to-end timings.
  */
